@@ -17,3 +17,4 @@ Web-app solver: <https://maxohn.github.io/AdventOfCode/>
 | 2023 | Rust     |
 | 2024 | Rust     |
 | 2025 | Rust     |
+| 2026 | Rust     |

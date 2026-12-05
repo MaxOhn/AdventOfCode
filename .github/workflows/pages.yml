@@ -17,7 +17,7 @@ jobs:
       - name: Install nightly toolchain
         uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: nightly-2024-12-25
+          toolchain: nightly-2025-12-25
           targets: wasm32-unknown-unknown
 
       - name: Cache dependencies
