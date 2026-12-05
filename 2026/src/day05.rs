@@ -10,7 +10,7 @@ pub fn run(input: &str) -> Result<Solution> {
     let input = input.trim();
 
     let p1 = part1_v5(input);
-    let p2 = part2_v2(input);
+    let p2 = part2_v3(input);
 
     Ok(Solution::new().part1(p1).part2(p2))
 }
@@ -192,6 +192,36 @@ pub fn part2_v2(input: &str) -> i32 {
     }
 }
 
+pub fn part2_v3(input: &str) -> i32 {
+    let buttons: Vec<_> = input.split_ascii_whitespace().map(Button::new).collect();
+    let mut all = FxHashSet::with_capacity_and_hasher(1 >> 13, FxBuildHasher::new());
+    let mut curr = FxHashSet::with_capacity_and_hasher(1 >> 13, FxBuildHasher::new());
+    let mut next = FxHashSet::with_capacity_and_hasher(1 >> 13, FxBuildHasher::new());
+    curr.insert(0);
+
+    loop {
+        for &n in &curr {
+            for button in &buttons {
+                let new = button.press(n);
+
+                if new < 10_000 {
+                    next.insert(new);
+                }
+            }
+        }
+
+        let before = all.len();
+        all.extend(curr.drain());
+        let after = all.len();
+
+        if before == after {
+            return all.into_iter().sum();
+        }
+
+        mem::swap(&mut curr, &mut next);
+    }
+}
+
 #[derive(Clone, Debug)]
 enum Button {
     App(i32),
@@ -320,5 +350,6 @@ mod tests {
         assert_eq!(part1_v1(INPUT), part1_v5(INPUT));
 
         assert_eq!(part2_v1(INPUT), part2_v2(INPUT));
+        assert_eq!(part2_v1(INPUT), part2_v3(INPUT));
     }
 }

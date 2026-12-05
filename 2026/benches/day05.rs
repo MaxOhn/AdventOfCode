@@ -41,12 +41,17 @@ mod part2 {
     use super::*;
 
     #[divan::bench]
-    fn part2_v1() -> i32 {
+    fn v1() -> i32 {
         day05::part2_v1(INPUT)
     }
 
     #[divan::bench]
-    fn part2_v2() -> i32 {
+    fn v2() -> i32 {
         day05::part2_v2(INPUT)
+    }
+
+    #[divan::bench]
+    fn v3() -> i32 {
+        day05::part2_v3(INPUT)
     }
 }
