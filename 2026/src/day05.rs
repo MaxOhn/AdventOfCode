@@ -14,7 +14,7 @@ pub fn run(input: &str) -> Result<Solution> {
     Ok(Solution::new().part1(p1).part2(p2))
 }
 
-fn part1(input: &str) -> i32 {
+pub fn part1(input: &str) -> i32 {
     let buttons: Vec<_> = input.split_ascii_whitespace().map(Button::new).collect();
     let mut all = HashSet::default();
     let mut curr = HashSet::default();
@@ -37,7 +37,7 @@ fn part1(input: &str) -> i32 {
     all.into_iter().sum()
 }
 
-fn part2(input: &str) -> i32 {
+pub fn part2(input: &str) -> i32 {
     let buttons: Vec<_> = input.split_ascii_whitespace().map(Button::new).collect();
     let mut all = HashSet::default();
     let mut curr = HashSet::default();
