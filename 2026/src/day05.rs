@@ -90,13 +90,7 @@ impl Button {
 
     fn press(&self, curr: i32) -> i32 {
         match self {
-            Button::App(n) => {
-                if curr == 0 {
-                    *n
-                } else {
-                    curr * 10 + n
-                }
-            }
+            Button::App(n) => curr * 10 + n,
             Button::Mul(n) => curr * n,
             Button::Div(n) => curr / n,
             Button::Rep(from, to) => {
