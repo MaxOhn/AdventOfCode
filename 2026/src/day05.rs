@@ -2,14 +2,14 @@ use std::mem;
 
 use aoc_rust::{Solution, util::int_hasher::IntHasher};
 use eyre::Result;
-use fxhash::FxHashSet;
+use fxhash::{FxBuildHasher, FxHashSet};
 
 type HashSet<T> = std::collections::HashSet<T, IntHasher>;
 
 pub fn run(input: &str) -> Result<Solution> {
     let input = input.trim();
 
-    let p1 = part1_v3(input);
+    let p1 = part1_v5(input);
     let p2 = part2_v2(input);
 
     Ok(Solution::new().part1(p1).part2(p2))
@@ -68,6 +68,52 @@ pub fn part1_v3(input: &str) -> i32 {
     let mut all = FxHashSet::default();
     let mut curr = FxHashSet::default();
     let mut next = FxHashSet::default();
+    curr.insert(0);
+
+    for _ in 0..3 {
+        for &n in &curr {
+            for button in &buttons {
+                next.insert(button.press(n));
+            }
+        }
+
+        all.extend(curr.drain());
+        mem::swap(&mut curr, &mut next);
+    }
+
+    all.extend(curr);
+
+    all.into_iter().sum()
+}
+
+pub fn part1_v4(input: &str) -> i32 {
+    let buttons: Vec<_> = input.split_ascii_whitespace().map(Button::new).collect();
+    let mut all = HashSet::with_capacity_and_hasher(512, IntHasher);
+    let mut curr = HashSet::with_capacity_and_hasher(512, IntHasher);
+    let mut next = HashSet::with_capacity_and_hasher(512, IntHasher);
+    curr.insert(0);
+
+    for _ in 0..3 {
+        for &n in &curr {
+            for button in &buttons {
+                next.insert(button.press(n));
+            }
+        }
+
+        all.extend(curr.drain());
+        mem::swap(&mut curr, &mut next);
+    }
+
+    all.extend(curr);
+
+    all.into_iter().sum()
+}
+
+pub fn part1_v5(input: &str) -> i32 {
+    let buttons: Vec<_> = input.split_ascii_whitespace().map(Button::new).collect();
+    let mut all = FxHashSet::with_capacity_and_hasher(128, FxBuildHasher::new());
+    let mut curr = FxHashSet::with_capacity_and_hasher(128, FxBuildHasher::new());
+    let mut next = FxHashSet::with_capacity_and_hasher(128, FxBuildHasher::new());
     curr.insert(0);
 
     for _ in 0..3 {
@@ -270,6 +316,8 @@ mod tests {
 
         assert_eq!(part1_v1(INPUT), part1_v2(INPUT));
         assert_eq!(part1_v1(INPUT), part1_v3(INPUT));
+        assert_eq!(part1_v1(INPUT), part1_v4(INPUT));
+        assert_eq!(part1_v1(INPUT), part1_v5(INPUT));
 
         assert_eq!(part2_v1(INPUT), part2_v2(INPUT));
     }
