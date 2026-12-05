@@ -37,6 +37,31 @@ pub fn part1(input: &str) -> i32 {
     all.into_iter().sum()
 }
 
+pub fn part1_v2(input: &str) -> i32 {
+    let buttons: Vec<_> = input.split_ascii_whitespace().map(Button::new).collect();
+    let mut all = HashSet::default();
+    let mut curr = HashSet::default();
+    let mut next = HashSet::default();
+    curr.insert(0);
+    all.insert(0);
+
+    for _ in 0..3 {
+        for n in curr.drain() {
+            for button in &buttons {
+                let res = button.press(n);
+
+                if all.insert(res) {
+                    next.insert(res);
+                }
+            }
+        }
+
+        curr.extend(next.drain());
+    }
+
+    all.into_iter().sum()
+}
+
 pub fn part2(input: &str) -> i32 {
     let buttons: Vec<_> = input.split_ascii_whitespace().map(Button::new).collect();
     let mut all = HashSet::default();
@@ -183,5 +208,11 @@ mod tests {
         assert_eq!(Button::Bsp.press(26), 2);
         assert_eq!(Button::Bsp.press(2), 0);
         assert_eq!(Button::Bsp.press(0), 0);
+    }
+
+    #[test]
+    fn same_solution() {
+        const INPUT: &str = include_str!("../inputs/day05.txt");
+        assert_eq!(part1(INPUT), part1_v2(INPUT));
     }
 }
