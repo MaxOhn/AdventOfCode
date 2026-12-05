@@ -34,4 +34,9 @@ mod part2 {
     fn part2_v1() -> i32 {
         day05::part2_v1(INPUT)
     }
+
+    #[divan::bench]
+    fn part2_v2() -> i32 {
+        day05::part2_v2(INPUT)
+    }
 }

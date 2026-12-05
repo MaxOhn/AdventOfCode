@@ -2,6 +2,7 @@ use std::mem;
 
 use aoc_rust::{Solution, util::int_hasher::IntHasher};
 use eyre::Result;
+use fxhash::FxHashSet;
 
 type HashSet<T> = std::collections::HashSet<T, IntHasher>;
 
@@ -9,7 +10,7 @@ pub fn run(input: &str) -> Result<Solution> {
     let input = input.trim();
 
     let p1 = part1_v3(input);
-    let p2 = part2_v1(input);
+    let p2 = part2_v2(input);
 
     Ok(Solution::new().part1(p1).part2(p2))
 }
@@ -64,9 +65,9 @@ pub fn part1_v2(input: &str) -> i32 {
 
 pub fn part1_v3(input: &str) -> i32 {
     let buttons: Vec<_> = input.split_ascii_whitespace().map(Button::new).collect();
-    let mut all = fxhash::FxHashSet::default();
-    let mut curr = fxhash::FxHashSet::default();
-    let mut next = fxhash::FxHashSet::default();
+    let mut all = FxHashSet::default();
+    let mut curr = FxHashSet::default();
+    let mut next = FxHashSet::default();
     curr.insert(0);
 
     for _ in 0..3 {
@@ -90,6 +91,36 @@ pub fn part2_v1(input: &str) -> i32 {
     let mut all = HashSet::default();
     let mut curr = HashSet::default();
     let mut next = HashSet::default();
+    curr.insert(0);
+
+    loop {
+        for &n in &curr {
+            for button in &buttons {
+                let new = button.press(n);
+
+                if new < 10_000 {
+                    next.insert(new);
+                }
+            }
+        }
+
+        let before = all.len();
+        all.extend(curr.drain());
+        let after = all.len();
+
+        if before == after {
+            return all.into_iter().sum();
+        }
+
+        mem::swap(&mut curr, &mut next);
+    }
+}
+
+pub fn part2_v2(input: &str) -> i32 {
+    let buttons: Vec<_> = input.split_ascii_whitespace().map(Button::new).collect();
+    let mut all = FxHashSet::default();
+    let mut curr = FxHashSet::default();
+    let mut next = FxHashSet::default();
     curr.insert(0);
 
     loop {
@@ -236,7 +267,10 @@ mod tests {
     #[test]
     fn same_solution() {
         const INPUT: &str = include_str!("../inputs/day05.txt");
+
         assert_eq!(part1_v1(INPUT), part1_v2(INPUT));
         assert_eq!(part1_v1(INPUT), part1_v3(INPUT));
+
+        assert_eq!(part2_v1(INPUT), part2_v2(INPUT));
     }
 }
