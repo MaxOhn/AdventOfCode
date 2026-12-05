@@ -795,7 +795,7 @@ function __wbg_get_imports() {
     };
     return {
         __proto__: null,
-        "./aoc-solver-345d6e9d16b0b5dc_bg.js": import0,
+        "./aoc-solver-602a765754bbe578_bg.js": import0,
     };
 }
 
@@ -1161,7 +1161,7 @@ async function __wbg_init_once(module_or_path) {
     }
 
     if (module_or_path === undefined) {
-        module_or_path = new URL('aoc-solver-345d6e9d16b0b5dc_bg.wasm', import.meta.url);
+        module_or_path = new URL('aoc-solver-602a765754bbe578_bg.wasm', import.meta.url);
     }
     const imports = __wbg_get_imports();
 
