@@ -1,5 +1,6 @@
 use std::hash::{BuildHasher, Hasher};
 
+#[derive(Default)]
 pub struct IntHasher;
 
 impl BuildHasher for IntHasher {

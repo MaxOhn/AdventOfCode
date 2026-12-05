@@ -1,6 +1,9 @@
-use aoc_rust::Solution;
+use std::mem;
+
+use aoc_rust::{Solution, util::int_hasher::IntHasher};
 use eyre::Result;
-use fxhash::FxHashSet;
+
+type HashSet<T> = std::collections::HashSet<T, IntHasher>;
 
 pub fn run(input: &str) -> Result<Solution> {
     let input = input.trim();
@@ -13,31 +16,36 @@ pub fn run(input: &str) -> Result<Solution> {
 
 fn part1(input: &str) -> i32 {
     let buttons: Vec<_> = input.split_ascii_whitespace().map(Button::new).collect();
-    let mut seen = FxHashSet::default();
-    let mut next = FxHashSet::default();
-    seen.insert(0);
+    let mut all = HashSet::default();
+    let mut curr = HashSet::default();
+    let mut next = HashSet::default();
+    curr.insert(0);
 
     for _ in 0..3 {
-        for &n in &seen {
+        for &n in &curr {
             for button in &buttons {
                 next.insert(button.press(n));
             }
         }
 
-        seen.extend(next.drain());
+        all.extend(curr.drain());
+        mem::swap(&mut curr, &mut next);
     }
 
-    seen.into_iter().sum()
+    all.extend(curr);
+
+    all.into_iter().sum()
 }
 
 fn part2(input: &str) -> i32 {
     let buttons: Vec<_> = input.split_ascii_whitespace().map(Button::new).collect();
-    let mut seen = FxHashSet::default();
-    let mut next = FxHashSet::default();
-    seen.insert(0);
+    let mut all = HashSet::default();
+    let mut curr = HashSet::default();
+    let mut next = HashSet::default();
+    curr.insert(0);
 
     loop {
-        for &n in &seen {
+        for &n in &curr {
             for button in &buttons {
                 let new = button.press(n);
 
@@ -47,16 +55,16 @@ fn part2(input: &str) -> i32 {
             }
         }
 
-        let before = seen.len();
-        seen.extend(next.drain());
-        let after = seen.len();
+        let before = all.len();
+        all.extend(curr.drain());
+        let after = all.len();
 
         if before == after {
-            break;
+            return all.into_iter().sum();
         }
-    }
 
-    seen.into_iter().sum()
+        mem::swap(&mut curr, &mut next);
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -94,12 +102,12 @@ impl Button {
             Button::Mul(n) => curr * n,
             Button::Div(n) => curr / n,
             Button::Rep(from, to) => {
-                if curr == 0 && *from == 0 {
+                if *from == 0 && curr == 0 {
                     return *to;
                 }
 
                 let mut n = curr;
-                let mut i = 0;
+                let mut shift = 1;
                 let mut replaced = 0;
 
                 while n > 0 {
@@ -109,22 +117,22 @@ impl Button {
                         digit = *to;
                     }
 
-                    replaced += 10_i32.pow(i) * digit;
+                    replaced += shift * digit;
                     n /= 10;
-                    i += 1;
+                    shift *= 10;
                 }
 
                 replaced
             }
             Button::Oct => {
                 let mut n = curr;
-                let mut i = 0;
+                let mut shift = 1;
                 let mut oct = 0;
 
                 while n > 0 {
-                    oct += 10_i32.pow(i) * (n % 8);
+                    oct += shift * (n % 8);
                     n /= 8;
-                    i += 1;
+                    shift *= 10;
                 }
 
                 oct
