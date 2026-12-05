@@ -12,12 +12,17 @@ mod part1 {
 
     #[divan::bench]
     fn v1() -> i32 {
-        day05::part1(INPUT)
+        day05::part1_v1(INPUT)
     }
 
     #[divan::bench]
     fn v2() -> i32 {
         day05::part1_v2(INPUT)
+    }
+
+    #[divan::bench]
+    fn v3() -> i32 {
+        day05::part1_v3(INPUT)
     }
 }
 
@@ -27,6 +32,6 @@ mod part2 {
 
     #[divan::bench]
     fn part2_v1() -> i32 {
-        day05::part2(INPUT)
+        day05::part2_v1(INPUT)
     }
 }

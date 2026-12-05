@@ -8,13 +8,13 @@ type HashSet<T> = std::collections::HashSet<T, IntHasher>;
 pub fn run(input: &str) -> Result<Solution> {
     let input = input.trim();
 
-    let p1 = part1(input);
-    let p2 = part2(input);
+    let p1 = part1_v3(input);
+    let p2 = part2_v1(input);
 
     Ok(Solution::new().part1(p1).part2(p2))
 }
 
-pub fn part1(input: &str) -> i32 {
+pub fn part1_v1(input: &str) -> i32 {
     let buttons: Vec<_> = input.split_ascii_whitespace().map(Button::new).collect();
     let mut all = HashSet::default();
     let mut curr = HashSet::default();
@@ -62,7 +62,30 @@ pub fn part1_v2(input: &str) -> i32 {
     all.into_iter().sum()
 }
 
-pub fn part2(input: &str) -> i32 {
+pub fn part1_v3(input: &str) -> i32 {
+    let buttons: Vec<_> = input.split_ascii_whitespace().map(Button::new).collect();
+    let mut all = fxhash::FxHashSet::default();
+    let mut curr = fxhash::FxHashSet::default();
+    let mut next = fxhash::FxHashSet::default();
+    curr.insert(0);
+
+    for _ in 0..3 {
+        for &n in &curr {
+            for button in &buttons {
+                next.insert(button.press(n));
+            }
+        }
+
+        all.extend(curr.drain());
+        mem::swap(&mut curr, &mut next);
+    }
+
+    all.extend(curr);
+
+    all.into_iter().sum()
+}
+
+pub fn part2_v1(input: &str) -> i32 {
     let buttons: Vec<_> = input.split_ascii_whitespace().map(Button::new).collect();
     let mut all = HashSet::default();
     let mut curr = HashSet::default();
@@ -213,6 +236,7 @@ mod tests {
     #[test]
     fn same_solution() {
         const INPUT: &str = include_str!("../inputs/day05.txt");
-        assert_eq!(part1(INPUT), part1_v2(INPUT));
+        assert_eq!(part1_v1(INPUT), part1_v2(INPUT));
+        assert_eq!(part1_v1(INPUT), part1_v3(INPUT));
     }
 }
