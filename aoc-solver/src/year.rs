@@ -12,7 +12,7 @@ use crate::day::{SolvedDay, SolvedDays};
 pub struct Year(u16);
 
 impl Year {
-    const DEFAULT_YEAR: u16 = 2025;
+    const DEFAULT_YEAR: u16 = 2026;
 
     pub fn solved_days(self) -> SolvedDays {
         SolvedDays::new(crate::generated::solved_days(self.0))
