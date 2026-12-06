@@ -34,6 +34,11 @@ mod part1 {
     fn v5() -> i32 {
         day05::part1_v5(INPUT)
     }
+
+    #[divan::bench]
+    fn v6() -> i32 {
+        day05::part1_v6(INPUT)
+    }
 }
 
 #[divan::bench_group]
@@ -53,5 +58,20 @@ mod part2 {
     #[divan::bench]
     fn v3() -> i32 {
         day05::part2_v3(INPUT)
+    }
+
+    #[divan::bench]
+    fn v4() -> i32 {
+        day05::part2_v4(INPUT)
+    }
+
+    #[divan::bench]
+    fn v5() -> i32 {
+        day05::part2_v5(INPUT)
+    }
+
+    #[divan::bench]
+    fn v6() -> i32 {
+        day05::part2_v6(INPUT)
     }
 }
