@@ -82,7 +82,7 @@ impl Solution {
 
     pub fn part1<T>(self, part1: T) -> Self
     where
-        SolutionType: From<T>,
+        T: Into<SolutionType>,
     {
         Self {
             part1: part1.into(),
@@ -92,7 +92,7 @@ impl Solution {
 
     pub fn part2<T>(self, part2: T) -> Self
     where
-        SolutionType: From<T>,
+        T: Into<SolutionType>,
     {
         Self {
             part1: self.part1,
