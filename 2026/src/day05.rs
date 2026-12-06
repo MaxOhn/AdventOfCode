@@ -429,13 +429,13 @@ impl Button {
 
         let s = &token[start..end];
 
-        if let &[first, ..] = s {
-            if first == b'*' {
-                return Self::Mul(parse_i32(&s[1..]));
+        if let [first, rest @ ..] = s {
+            if *first == b'*' {
+                return Self::Mul(parse_i32(rest));
             }
 
-            if first == b'/' {
-                return Self::Div(parse_i32(&s[1..]));
+            if *first == b'/' {
+                return Self::Div(parse_i32(rest));
             }
         }
 
