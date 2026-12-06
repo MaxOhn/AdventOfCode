@@ -443,7 +443,7 @@ impl Button {
             Self::Oct
         } else if s == b"bksp" {
             Self::Bsp
-        } else if let Some(pos) = s.windows(2).skip(1).position(|w| w == b"->") {
+        } else if let Some(pos) = s.windows(2).position(|w| w == b"->") {
             Self::Rep(parse_i32(&s[..pos]), parse_i32(&s[pos + 2..]))
         } else {
             Self::App(parse_i32(s))
