@@ -302,8 +302,9 @@ impl<const N: usize> Burrow<N> {
                     let mut burrow = self.to_owned();
                     let amphipod = burrow.hallway[hallway_idx].take();
 
-                    let steps =
-                        idx as u32 + 1 + (hallway_idx as isize - target_idx as isize).abs() as u32;
+                    let steps = idx as u32
+                        + 1
+                        + (hallway_idx as isize - target_idx as isize).unsigned_abs() as u32;
 
                     burrow.energy += steps * amphipod.energy();
                     burrow.room_mut(amphipod).positions[idx].set(amphipod);

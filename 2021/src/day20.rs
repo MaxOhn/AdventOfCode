@@ -54,7 +54,7 @@ fn solve(map: &mut Map, next_map: &mut Map, algorithm: &[u8], w: isize, iteratio
                 let idx = OFFSETS
                     .iter()
                     .map(|(x, y)| (pos.0 + x, pos.1 + y))
-                    .map(|pos| map.get(&pos).map_or(i as u8 % 2, |v| *v))
+                    .map(|pos| map.get(&pos).map_or(i % 2, |v| *v))
                     .fold(0, |binary, bit| binary * 2 + bit as usize);
 
                 next_map.insert(pos, algorithm[idx]);

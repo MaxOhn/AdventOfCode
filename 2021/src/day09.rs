@@ -114,5 +114,5 @@ fn part2(grid: &Matrix<u8>, lows: &[Pos2<isize>]) -> usize {
     basins.sort_unstable_by_key(|&len| Reverse(len));
     basins.truncate(3);
 
-    basins.iter().fold(1, |prod, len| prod * len)
+    basins.iter().product()
 }

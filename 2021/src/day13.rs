@@ -26,7 +26,7 @@ pub fn run(input: &str) -> Result<Solution> {
     let p1 = {
         let line_ = lines.next().unwrap().trim_end().as_bytes();
         let axis = line_[11];
-        let n = (&line_[13..]).parse();
+        let n = line_[13..].parse();
         fold(axis, n, &mut dots);
 
         dots.iter().collect::<HashSet<_>>().len()
@@ -36,7 +36,7 @@ pub fn run(input: &str) -> Result<Solution> {
         let line = line.trim_end().as_bytes();
 
         let axis = line[11];
-        let n = (&line[13..]).parse();
+        let n = line[13..].parse();
         fold(axis, n, &mut dots);
     }
 
@@ -74,7 +74,7 @@ fn print(dots: &[Pos2<usize>]) -> String {
     let mut ret = String::with_capacity(grid.len() + max_y);
 
     for dot in dots {
-        grid[dot.y as usize][dot.x] = b'#';
+        grid[dot.y][dot.x] = b'#';
     }
 
     for row in grid {

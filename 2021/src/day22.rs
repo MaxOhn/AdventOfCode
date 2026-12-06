@@ -142,10 +142,8 @@ impl Cube {
 
         let mut split = pos
             .split(',')
-            .map(|s| s.split('=').last())
-            .flatten()
-            .map(|s| s.split_once(".."))
-            .flatten();
+            .filter_map(|s| s.split('=').last())
+            .filter_map(|s| s.split_once(".."));
 
         let x_range = split.next().unwrap();
         let y_range = split.next().unwrap();

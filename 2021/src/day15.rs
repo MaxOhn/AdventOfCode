@@ -25,13 +25,13 @@ fn part1_matrix(input: &str) -> Result<Matrix<u8>> {
         .trim_end()
         .as_bytes()
         .iter()
-        .map(|&b| (b & 0x0F) as u8);
+        .map(|&b| b & 0x0F);
 
     grid.extend(row);
     let w = grid.len();
 
     for line in lines {
-        let row = line.trim_end().as_bytes().iter().map(|&b| (b & 0x0F) as u8);
+        let row = line.trim_end().as_bytes().iter().map(|&b| b & 0x0F);
         grid.extend(row);
     }
 
@@ -47,7 +47,7 @@ fn part2_matrix(input: &str) -> Result<Matrix<u8>> {
     for i in 0..5 {
         let row = line
             .iter()
-            .map(|&b| (b & 0x0F) as u8 + i)
+            .map(|&b| (b & 0x0F) + i)
             .map(|n| n - (n > 9) as u8 * 9);
 
         grid.extend(row);
@@ -61,7 +61,7 @@ fn part2_matrix(input: &str) -> Result<Matrix<u8>> {
         for i in 0..5 {
             let row = line
                 .iter()
-                .map(|&b| (b & 0x0F) as u8 + i)
+                .map(|&b| (b & 0x0F) + i)
                 .map(|n| n - (n > 9) as u8 * 9);
 
             grid.extend(row);

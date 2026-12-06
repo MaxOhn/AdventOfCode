@@ -88,16 +88,12 @@ impl<T> Matrix<T> {
 
         let offsets = [(0, -1), (-1, 0), (1, 0), (0, 1)];
 
-        offsets
-            .into_iter()
-            .map(move |(x, y)| {
-                let nx = cx + x;
-                let ny = cy + y;
+        offsets.into_iter().filter_map(move |(x, y)| {
+            let nx = cx + x;
+            let ny = cy + y;
 
-                (nx >= 0 && ny >= 0 && nx < w && ny < h)
-                    .then(|| Pos2::new(nx as usize, ny as usize))
-            })
-            .flatten()
+            (nx >= 0 && ny >= 0 && nx < w && ny < h).then(|| Pos2::new(nx as usize, ny as usize))
+        })
     }
 
     #[inline]
@@ -122,16 +118,12 @@ impl<T> Matrix<T> {
             (1, 1),
         ];
 
-        offsets
-            .into_iter()
-            .map(move |(x, y)| {
-                let nx = cx + x;
-                let ny = cy + y;
+        offsets.into_iter().filter_map(move |(x, y)| {
+            let nx = cx + x;
+            let ny = cy + y;
 
-                (nx >= 0 && ny >= 0 && nx < w && ny < h)
-                    .then(|| Pos2::new(nx as usize, ny as usize))
-            })
-            .flatten()
+            (nx >= 0 && ny >= 0 && nx < w && ny < h).then(|| Pos2::new(nx as usize, ny as usize))
+        })
     }
 
     #[inline]

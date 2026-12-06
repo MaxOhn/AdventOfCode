@@ -20,7 +20,7 @@ pub fn run(input: &str) -> Result<Solution> {
         let mut scanner = Scanner::new(id);
         id += 1;
 
-        while let Some(line) = lines.next() {
+        for line in lines.by_ref() {
             if line.len() <= 1 {
                 break;
             }
@@ -158,7 +158,7 @@ impl Scanner {
 
         offsets
             .into_iter()
-            .find_map(|(offset, count)| (count >= 12).then(|| offset))
+            .find_map(|(offset, count)| (count >= 12).then_some(offset))
     }
 
     fn apply_offset(&mut self, offset: Pos3<i32>) {

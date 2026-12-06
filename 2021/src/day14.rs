@@ -29,12 +29,11 @@ fn solve(template: &[u8], pairs: &Pairs, depth: u8) -> usize {
 
     for (a, b) in template.iter().zip(template.iter().skip(1)) {
         *counts.entry(*a).or_default() += 1;
-        recurse(*a, *b, depth, &pairs, &mut counts, &mut cache);
+        recurse(*a, *b, depth, pairs, &mut counts, &mut cache);
     }
 
     let (min, max) = counts
-        .into_iter()
-        .map(|(_, v)| v)
+        .into_values()
         .fold((usize::MAX, 0), |(min, max), count| {
             (min.min(count), max.max(count))
         });

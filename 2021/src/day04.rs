@@ -135,7 +135,8 @@ impl Bingo {
         self.field
             .iter()
             .enumerate()
-            .filter_map(|(i, n)| (self.marked & (1 << i) == 0).then(|| *n as u32))
+            .filter(|(i, _)| self.marked & (1 << i) == 0)
+            .map(|(_, n)| *n as u32)
             .sum()
     }
 }

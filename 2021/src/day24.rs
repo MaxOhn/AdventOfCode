@@ -45,7 +45,7 @@ fn calculate_conditions(values: &[(i64, i64)]) -> Vec<(u32, u32, i64)> {
     let mut z = Vec::new();
     let mut conditions = Vec::new();
 
-    for (w, (add_x, add_y)) in values.into_iter().enumerate() {
+    for (w, (add_x, add_y)) in values.iter().enumerate() {
         if *add_x > 0 {
             z.push((w, add_y));
         } else if let Some((r, v)) = z.pop() {
