@@ -3,6 +3,7 @@ use std::{
     hash::{Hash, Hasher},
     mem,
     ops::{BitAnd, BitOr, BitXor},
+    ptr,
     str::Lines,
 };
 
@@ -98,7 +99,7 @@ fn part2(input: &str) -> String {
 
         let xor2 = gates
             .iter()
-            .find(|gate| gate.op == XOR && gate.has_either_input(xor1.out, carry))
+            .find(|gate| ptr::fn_addr_eq(gate.op, XOR) && gate.has_either_input(xor1.out, carry))
             .unwrap();
 
         if xor2.out != z {
@@ -131,7 +132,7 @@ fn part2(input: &str) -> String {
 
         let and2 = gates
             .iter()
-            .find(|gate| gate.op == AND && gate.has_either_input(xor1.out, carry))
+            .find(|gate| ptr::fn_addr_eq(gate.op, AND) && gate.has_either_input(xor1.out, carry))
             .unwrap();
 
         if !and2.has_input(xor1.out) {
@@ -144,7 +145,7 @@ fn part2(input: &str) -> String {
 
         let or = gates
             .iter()
-            .find(|gate| gate.op == OR && gate.has_either_input(and1_out, and2.out))
+            .find(|gate| ptr::fn_addr_eq(gate.op, OR) && gate.has_either_input(and1_out, and2.out))
             .unwrap();
 
         if !or.has_input(and1_out) {
@@ -243,7 +244,7 @@ const XOR: fn(bool, bool) -> bool = bool::bitxor;
 
 impl Gate {
     fn has_lhs(&self, a: InOut, op: fn(bool, bool) -> bool, b: InOut) -> bool {
-        self.in1 == a && self.op == op && self.in2 == b
+        self.in1 == a && ptr::fn_addr_eq(self.op, op) && self.in2 == b
     }
 
     fn has_input(&self, input: InOut) -> bool {
