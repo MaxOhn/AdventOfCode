@@ -76,5 +76,5 @@ fn part2(input: &str) -> u64 {
         mem::swap(&mut curr, &mut next);
     }
 
-    curr.into_iter().flat_map(std::convert::identity).sum()
+    curr.into_iter().flatten().sum()
 }

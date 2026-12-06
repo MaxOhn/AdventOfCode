@@ -35,7 +35,7 @@ fn solve<const N: usize>(input: &str) -> u64 {
 
             remaining = &remaining[j + 1..];
             joltage *= 10;
-            joltage += (max as u8 - b'0') as u64;
+            joltage += (max - b'0') as u64;
         }
 
         sum += joltage;

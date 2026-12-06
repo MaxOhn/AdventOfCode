@@ -47,7 +47,7 @@ fn part1(input: &str) -> usize {
     while lines.next().is_some() {
         let mut size = 0;
 
-        while let Some(line) = lines.next() {
+        for line in lines.by_ref() {
             if line.is_empty() {
                 break;
             }

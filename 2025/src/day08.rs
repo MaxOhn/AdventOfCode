@@ -117,7 +117,7 @@ fn part1(input: &str) -> Result<usize> {
 
     println!("{biggest:?}");
 
-    Ok(biggest.into_iter().map(|a| *a).product())
+    Ok(biggest.iter().copied().product())
 }
 
 fn part2(input: &str) -> Result<i64> {

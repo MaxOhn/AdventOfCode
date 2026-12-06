@@ -147,7 +147,7 @@ fn f(joltage: Box<[u16]>, buttons: &[u16], cache: &mut CacheP2) -> Option<usize>
     let mut best = None;
 
     recurse_button_combis(
-        &buttons,
+        buttons,
         &mut Vec::with_capacity(buttons.len()),
         &mut best,
         cache,
