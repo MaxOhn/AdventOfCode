@@ -1,4 +1,4 @@
-use std::{cmp, mem};
+use std::mem;
 
 use aoc_rust::{Solution, SolutionType};
 use eyre::Result;
@@ -18,8 +18,10 @@ type Id = i16;
 type Unit = i8;
 type Pos = (Unit, Unit);
 
-fn part1(Parsed { grid, dim, .. }: &Parsed) -> SolutionType {
-    grid[&(*dim as Unit / 2, *dim as Unit / 2)].into()
+fn part1(parsed: &Parsed) -> SolutionType {
+    let edge_len = parsed.mapped.len().isqrt() as Unit;
+
+    parsed.grid[&(edge_len / 2, edge_len / 2)].into()
 }
 
 fn part2(parsed: Parsed) -> SolutionType {
@@ -94,38 +96,19 @@ fn part2(parsed: Parsed) -> SolutionType {
 struct Parsed {
     grid: FxHashMap<Pos, Id>,
     mapped: FxHashMap<Id, Pos>,
-    dim: usize,
 }
 
 impl Parsed {
     fn new(input: &str) -> Self {
-        let mut wires = FxHashMap::<Id, FxHashSet<Id>>::default();
-
-        for instruction in input.lines() {
-            let (light, list) = instruction.split_once('-').unwrap();
-            let light = light.parse().unwrap();
-
-            let lights: Vec<_> = list
-                .split(',')
-                .map(str::parse)
-                .map(Result::unwrap)
-                .collect();
-
-            wires.entry(light).or_default().extend(&lights);
-
-            for to in lights {
-                wires.entry(to).or_default().insert(light);
-            }
-        }
+        let lights = Lights::new(input);
 
         let mut grid: FxHashMap<Pos, Id> =
-            FxHashMap::with_capacity_and_hasher(wires.len(), FxBuildHasher::new());
+            FxHashMap::with_capacity_and_hasher(lights.len(), FxBuildHasher::new());
 
         let mut mapped: FxHashMap<Id, Pos> =
-            FxHashMap::with_capacity_and_hasher(wires.len(), FxBuildHasher::new());
+            FxHashMap::with_capacity_and_hasher(lights.len(), FxBuildHasher::new());
 
-        let (&corner, _) = wires.iter().find(|(_, v)| v.len() == 2).unwrap();
-
+        let corner = lights.find_corner();
         grid.insert((0, 0), corner);
         mapped.insert(corner, (0, 0));
         let mut curr = corner;
@@ -133,16 +116,13 @@ impl Parsed {
         let mut dx: Unit = 1;
         let mut dy: Unit = 0;
 
-        let mut dim: usize = 0;
-
         for _ in 0..4 {
             loop {
-                let all_next = &wires[&curr];
-
-                let Some(next) = all_next
+                let Some(next) = lights
+                    .connections_to(curr)
                     .iter()
-                    .filter(|next| !mapped.contains_key(next) && wires[next].len() < 4)
-                    .min_by_key(|next| wires[next].len())
+                    .filter(|&next| !mapped.contains_key(next) && lights.is_edge(*next))
+                    .min_by_key(|&next| lights.len_for(*next))
                     .copied()
                 else {
                     break;
@@ -156,9 +136,7 @@ impl Parsed {
                 mapped.insert(next, (nx, ny));
                 curr = next;
 
-                dim = cmp::max(dim, nx as usize + 1);
-
-                if wires[&next].len() == 2 {
+                if lights.is_corner(next) {
                     dy = mem::replace(&mut dx, -dy);
 
                     break;
@@ -166,10 +144,12 @@ impl Parsed {
             }
         }
 
+        let dim = lights.len().isqrt();
+
         for y in 1..dim as Unit - 1 {
             for x in 1..dim as Unit - 1 {
-                let above = &wires[&grid[&(x, y - 1)]];
-                let left = &wires[&grid[&(x - 1, y)]];
+                let above = lights.connections_to(grid[&(x, y - 1)]);
+                let left = lights.connections_to(grid[&(x - 1, y)]);
 
                 let next = above
                     .intersection(left)
@@ -183,6 +163,65 @@ impl Parsed {
             }
         }
 
-        Self { grid, mapped, dim }
+        Self { grid, mapped }
+    }
+}
+
+struct Lights {
+    inner: FxHashMap<Id, Connected>,
+}
+
+type Connected = FxHashSet<Id>;
+
+impl Lights {
+    fn new(input: &str) -> Self {
+        let mut wires = FxHashMap::<Id, Connected>::default();
+        let mut buf = Vec::new();
+
+        for instruction in input.lines() {
+            let (light, list) = instruction.split_once('-').unwrap();
+            let light = light.parse().unwrap();
+
+            buf.extend(list.split(',').map(str::parse::<Id>).map(Result::unwrap));
+            wires.entry(light).or_default().extend(&buf);
+
+            for to in buf.drain(..) {
+                wires.entry(to).or_default().insert(light);
+            }
+        }
+
+        Self { inner: wires }
+    }
+
+    fn len(&self) -> usize {
+        self.inner.len()
+    }
+
+    fn connections_to(&self, light: Id) -> &FxHashSet<Id> {
+        &self.inner[&light]
+    }
+
+    fn len_for(&self, light: Id) -> usize {
+        self.connections_to(light).len()
+    }
+
+    fn is_corner(&self, light: Id) -> bool {
+        Self::is_corner_static(self.connections_to(light))
+    }
+
+    fn is_edge(&self, light: Id) -> bool {
+        self.len_for(light) < 4
+    }
+
+    fn find_corner(&self) -> Id {
+        self.inner
+            .iter()
+            .find(|(_, v)| Self::is_corner_static(v))
+            .map(|(k, _)| *k)
+            .unwrap()
+    }
+
+    fn is_corner_static(lights: &Connected) -> bool {
+        lights.len() == 2
     }
 }
