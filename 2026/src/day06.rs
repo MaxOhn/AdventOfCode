@@ -19,41 +19,31 @@ type Unit = i8;
 type Pos = (Unit, Unit);
 
 fn part1(parsed: &Parsed) -> SolutionType {
-    let edge_len = parsed.mapped.len().isqrt() as Unit;
+    let d = parsed.mapped.len().isqrt() as Unit / 2;
 
-    parsed.grid[&(edge_len / 2, edge_len / 2)].into()
+    parsed.grid[&(d, d)].into()
 }
 
 fn part2(parsed: Parsed) -> SolutionType {
-    let Parsed { mut mapped, .. } = parsed;
+    const N1: Pos = (47, 30);
+    const N2: Pos = (29, 59);
+    const N3: Pos = (56, 35);
 
-    const N1X: Unit = 47;
-    const N1Y: Unit = 30;
-    const N2X: Unit = 29;
-    const N2Y: Unit = 59;
-    const N3X: Unit = 56;
-    const N3Y: Unit = 35;
+    let sub = |(ax, ay): Pos, (bx, by): Pos| (ax - bx, ay - by);
 
-    let (nx1, ny1) = mapped[&1];
-    let dx1 = N1X - nx1;
-    let dy1 = N1Y - ny1;
+    let p1 = parsed.mapped[&1];
+    let p2 = parsed.mapped[&2];
+    let p3 = parsed.mapped[&3];
+    let p2026 = parsed.mapped[&2026];
 
-    for (x, y) in mapped.values_mut() {
-        *x += dx1;
-        *y += dy1;
-    }
-
-    let (nx2, ny2) = mapped[&2];
-    let (nx3, ny3) = mapped[&3];
-    let (tx2, ty2) = (N2X - N1X, N2Y - N1Y);
-    let (tx3, ty3) = (N3X - N1X, N3Y - N1Y);
+    let (t2, t3) = (sub(N2, N1), sub(N3, N1));
 
     let mut flipped = false;
     let mut rotated = 0;
 
     'outer: for flip in [false, true] {
-        let mut v2 = (nx2 - N1X, ny2 - N1Y);
-        let mut v3 = (nx3 - N1X, ny3 - N1Y);
+        let mut v2 = sub(p2, p1);
+        let mut v3 = sub(p3, p1);
 
         if flip {
             v2 = (v2.0, -v2.1);
@@ -61,7 +51,7 @@ fn part2(parsed: Parsed) -> SolutionType {
         }
 
         for r in 0..=3 {
-            if v2 == (tx2, ty2) && v3 == (tx3, ty3) {
+            if v2 == t2 && v3 == t3 {
                 flipped = flip;
                 rotated = r;
 
@@ -73,24 +63,17 @@ fn part2(parsed: Parsed) -> SolutionType {
         }
     }
 
-    for (x, y) in mapped.values_mut() {
-        let mut v = (*x - N1X, *y - N1Y);
+    let mut v2026 = sub(p2026, p1);
 
-        if flipped {
-            v = (v.0, -v.1);
-        }
-
-        for _ in 0..rotated {
-            v = (-v.1, v.0);
-        }
-
-        *x = N1X + v.0;
-        *y = N1Y + v.1;
+    if flipped {
+        v2026 = (v2026.0, -v2026.1);
     }
 
-    let (x, y) = mapped[&2026];
+    for _ in 0..rotated {
+        v2026 = (-v2026.1, v2026.0);
+    }
 
-    format!("{x},{y}").into()
+    format!("{},{}", N1.0 + v2026.0, N1.1 + v2026.1).into()
 }
 
 struct Parsed {
