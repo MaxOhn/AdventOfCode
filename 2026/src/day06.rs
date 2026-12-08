@@ -136,8 +136,7 @@ impl Parsed {
 
                 let next = above
                     .intersection(left)
-                    .filter(|n| !mapped.contains_key(n))
-                    .next()
+                    .find(|n| !mapped.contains_key(n))
                     .copied()
                     .unwrap();
 
