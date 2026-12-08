@@ -23,19 +23,8 @@ fn part1<'a>(lines: &Lines<'a>, mapped: &mut Mapped<'a>) -> SolutionType {
 
 fn part2(lines: &Lines<'_>) -> SolutionType {
     let (x, y) = lines.solve("X").unwrap();
-    assert_eq!((x, y), (10222, 15567));
 
     format!("{x},{y}").into()
-}
-
-const DEBUG: bool = false;
-
-macro_rules! log {
-    ( $( $tt:tt )* ) => {
-        if DEBUG {
-            println!($($tt)*);
-        }
-    }
 }
 
 type Unit = i32;
@@ -66,8 +55,6 @@ impl<'a> Lines<'a> {
         mapped: &mut Mapped<'a>,
         seen: &mut FxHashSet<&'a str>,
     ) -> Option<Pos> {
-        log!("Lines::pos_of {location}");
-
         if !seen.insert(location) {
             return None;
         }
@@ -282,8 +269,6 @@ impl<'a> RelativeLocation<'a> {
         mapped: &mut FxHashMap<&'a str, Pos>,
         seen: &mut FxHashSet<&'a str>,
     ) -> Option<Pos> {
-        log!("RelativeLocation::pos {dst}");
-
         if let Some(&pos) = mapped.get(dst) {
             return Some(pos);
         }
