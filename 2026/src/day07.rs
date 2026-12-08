@@ -3,7 +3,6 @@ use std::cmp;
 use aoc_rust::{Solution, SolutionType};
 use eyre::Result;
 use fxhash::{FxHashMap, FxHashSet};
-use nalgebra::{DMatrix, DVector};
 
 pub fn run(input: &str) -> Result<Solution> {
     let lines = Lines::new(input.trim());
@@ -24,6 +23,7 @@ fn part1<'a>(lines: &Lines<'a>, mapped: &mut Mapped<'a>) -> SolutionType {
 
 fn part2(lines: &Lines<'_>) -> SolutionType {
     let (x, y) = lines.solve("X").unwrap();
+    assert_eq!((x, y), (10222, 15567));
 
     format!("{x},{y}").into()
 }
@@ -41,6 +41,7 @@ macro_rules! log {
 type Unit = i32;
 type Pos = (Unit, Unit);
 type Mapped<'a> = FxHashMap<&'a str, Pos>;
+type Indices<'a> = FxHashMap<&'a str, usize>;
 
 struct Lines<'a> {
     inner: FxHashMap<&'a str, Vec<RelativeLocation<'a>>>,
@@ -78,93 +79,139 @@ impl<'a> Lines<'a> {
     }
 
     fn solve(&self, target: &'a str) -> Option<Pos> {
-        let mut idx_of: FxHashMap<&'a str, usize> = FxHashMap::default();
+        let indices = self.indices();
 
-        let mut idx = |location: &'a str| -> usize {
-            if let Some(&i) = idx_of.get(location) {
-                i
-            } else {
-                let i = idx_of.len();
-                idx_of.insert(location, i);
+        let n = indices.len();
+        let m: usize = self.inner.values().map(Vec::len).sum();
 
-                i
-            }
+        let mut mat = self.setup_matrix(n, m, &indices);
+        let pivot_cols = Self::gaussian_elimination(&mut mat, n, m);
+
+        let tx = indices[target];
+        let row = pivot_cols.iter().position(|c| c == &Some(tx))?;
+
+        let [.., x, y] = mat[row].as_slice() else {
+            unreachable!()
+        };
+
+        Some((*x as i32, *y as i32))
+    }
+
+    fn indices(&self) -> Indices<'a> {
+        let mut indices = Indices::default();
+
+        let mut add_idx = |location: &'a str| {
+            let len = indices.len();
+            indices.entry(location).or_insert(len);
         };
 
         for (&location, relatives) in &self.inner {
-            idx(location);
+            add_idx(location);
 
             for relative in relatives {
                 match relative {
                     RelativeLocation::At(..) => {}
                     RelativeLocation::From(.., other) => {
-                        idx(other);
+                        add_idx(other);
                     }
                     RelativeLocation::Between(a, b) => {
-                        idx(a);
-                        idx(b);
+                        add_idx(a);
+                        add_idx(b);
                     }
                 }
             }
         }
 
-        let n = idx_of.len();
-        let m: usize = self.inner.values().map(|relatives| relatives.len()).sum();
+        indices
+    }
 
-        // one row per relative: [coefs | rhs].
-        let mut a_x = DMatrix::zeros(m, n);
-        let mut a_y = DMatrix::zeros(m, n);
-        let mut rhs_x = vec![0.0f64; m];
-        let mut rhs_y = vec![0.0f64; m];
-        let mut row = 0usize;
+    /// One row per relative: [locations | x | y].
+    fn setup_matrix(&self, n: usize, m: usize, indices: &Indices) -> Vec<Vec<f64>> {
+        let mut mat: Vec<Vec<f64>> = vec![vec![0.0; n + 2]; m];
+        let mut iter = mat.iter_mut();
 
         for (&location, relatives) in &self.inner {
-            let li = idx_of[location];
+            let li = indices[location];
 
-            for relative in relatives {
+            for (relative, row) in relatives.iter().zip(iter.by_ref()) {
                 match relative {
                     RelativeLocation::At(a, b) => {
-                        a_x[(row, li)] = 1.0;
-                        rhs_x[row] = *a as f64;
-                        a_y[(row, li)] = 1.0;
-                        rhs_y[row] = *b as f64;
+                        row[li] = 1.0;
+                        row[n] = *a as f64;
+                        row[n + 1] = *b as f64;
                     }
                     RelativeLocation::From(dx, dy, other) => {
-                        let oi = idx_of[other];
+                        let oi = indices[other];
 
-                        a_x[(row, li)] = 1.0;
-                        a_x[(row, oi)] = -1.0;
-                        rhs_x[row] = *dx as f64;
-                        a_y[(row, li)] = 1.0;
-                        a_y[(row, oi)] = -1.0;
-                        rhs_y[row] = *dy as f64;
+                        row[li] = 1.0;
+                        row[oi] = -1.0;
+                        row[n] = *dx as f64;
+                        row[n + 1] = *dy as f64;
                     }
                     RelativeLocation::Between(a, b) => {
-                        let ai = idx_of[a];
-                        let bi = idx_of[b];
+                        let ai = indices[a];
+                        let bi = indices[b];
 
-                        a_x[(row, li)] = 2.0;
-                        a_x[(row, ai)] = -1.0;
-                        a_x[(row, bi)] = -1.0;
-                        a_y[(row, li)] = 2.0;
-                        a_y[(row, ai)] = -1.0;
-                        a_y[(row, bi)] = -1.0;
+                        row[li] = 2.0;
+                        row[ai] = -1.0;
+                        row[bi] = -1.0;
                     }
-                };
-
-                row += 1;
+                }
             }
         }
 
-        let tx = idx_of[target];
+        mat
+    }
 
-        let rhs_x = DVector::from_vec(rhs_x);
-        let x = a_x.svd(true, true).solve(&rhs_x, f64::EPSILON).ok()?[tx];
+    fn gaussian_elimination(mat: &mut [Vec<f64>], n: usize, m: usize) -> Vec<Option<usize>> {
+        let mut pivot_col: Vec<Option<usize>> = vec![None; m];
+        let mut rank: usize = 0;
 
-        let rhs_y = DVector::from_vec(rhs_y);
-        let y = a_y.svd(true, true).solve(&rhs_y, f64::EPSILON).ok()?[tx];
+        for col in 0..n {
+            let Some(piv) = mat
+                .iter()
+                .enumerate()
+                .skip(rank)
+                .take(m)
+                .find(|(_, row)| row[col] != 0.0)
+                .map(|(r, _)| r)
+            else {
+                continue;
+            };
 
-        Some((x.round() as i32, y.round() as i32))
+            mat.swap(rank, piv);
+            pivot_col[rank] = Some(col);
+
+            let scale = mat[rank][col];
+
+            for j in col..=n + 1 {
+                mat[rank][j] /= scale;
+            }
+
+            for r in 0..m {
+                if r == rank {
+                    continue;
+                }
+
+                let f = mat[r][col];
+
+                if f.abs() < f64::EPSILON {
+                    continue;
+                }
+
+                for j in col..=n + 1 {
+                    mat[r][j] -= f * mat[rank][j];
+                }
+            }
+
+            rank += 1;
+
+            if rank == m {
+                break;
+            }
+        }
+
+        pivot_col
     }
 }
 
