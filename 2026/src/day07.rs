@@ -6,17 +6,17 @@ use fxhash::{FxHashMap, FxHashSet};
 
 pub fn run(input: &str) -> Result<Solution> {
     let lines = Lines::new(input.trim());
-    let mut mapped = Mapped::default();
 
-    let p1 = part1(&lines, &mut mapped);
+    let p1 = part1(&lines);
     let p2 = part2(&lines);
 
     Ok(Solution::new().part1(p1).part2(p2))
 }
 
-fn part1<'a>(lines: &Lines<'a>, mapped: &mut Mapped<'a>) -> SolutionType {
+fn part1<'a>(lines: &Lines<'a>) -> SolutionType {
+    let mut mapped = Mapped::default();
     let mut seen = FxHashSet::default();
-    let (x, y) = lines.pos_of("SHOVEL", mapped, &mut seen).unwrap();
+    let (x, y) = lines.pos_of("SHOVEL", &mut mapped, &mut seen).unwrap();
 
     format!("{x},{y}").into()
 }
@@ -66,12 +66,18 @@ impl<'a> Lines<'a> {
     }
 
     fn solve(&self, target: &'a str) -> Option<Pos> {
-        let indices = self.indices();
+        let component = self.component(target);
+        let indices = self.indices(&component);
 
         let n = indices.len();
-        let m: usize = self.inner.values().map(Vec::len).sum();
+        let m: usize = self
+            .inner
+            .iter()
+            .filter(|(location, _)| component.contains(*location))
+            .map(|(_, relatives)| relatives.len())
+            .sum();
 
-        let mut mat = self.setup_matrix(n, m, &indices);
+        let mut mat = self.setup_matrix(n, m, &indices, &component);
         let pivot_cols = Self::gaussian_elimination(&mut mat, n, m);
 
         let tx = indices[target];
@@ -84,7 +90,39 @@ impl<'a> Lines<'a> {
         Some((*x as i32, *y as i32))
     }
 
-    fn indices(&self) -> Indices<'a> {
+    fn component(&self, target: &'a str) -> FxHashSet<&'a str> {
+        let mut graph: FxHashMap<&'a str, Vec<&'a str>> = FxHashMap::default();
+
+        for (&location, relatives) in &self.inner {
+            for relative in relatives {
+                for other in relative.refs() {
+                    graph.entry(location).or_default().push(other);
+                    graph.entry(other).or_default().push(location);
+                }
+            }
+        }
+
+        let mut component = FxHashSet::default();
+        let mut queue = vec![target];
+
+        if !component.insert(target) {
+            return component;
+        }
+
+        while let Some(location) = queue.pop() {
+            if let Some(others) = graph.get(location) {
+                for other in others {
+                    if component.insert(other) {
+                        queue.push(other);
+                    }
+                }
+            }
+        }
+
+        component
+    }
+
+    fn indices(&self, component: &FxHashSet<&'a str>) -> Indices<'a> {
         let mut indices = Indices::default();
 
         let mut add_idx = |location: &'a str| {
@@ -93,6 +131,10 @@ impl<'a> Lines<'a> {
         };
 
         for (&location, relatives) in &self.inner {
+            if !component.contains(location) {
+                continue;
+            }
+
             add_idx(location);
 
             for relative in relatives {
@@ -113,11 +155,21 @@ impl<'a> Lines<'a> {
     }
 
     /// One row per relative: [locations | x | y].
-    fn setup_matrix(&self, n: usize, m: usize, indices: &Indices) -> Vec<Vec<f64>> {
+    fn setup_matrix(
+        &self,
+        n: usize,
+        m: usize,
+        indices: &Indices,
+        component: &FxHashSet<&'a str>,
+    ) -> Vec<Vec<f64>> {
         let mut mat: Vec<Vec<f64>> = vec![vec![0.0; n + 2]; m];
         let mut iter = mat.iter_mut();
 
         for (&location, relatives) in &self.inner {
+            if !component.contains(location) {
+                continue;
+            }
+
             let li = indices[location];
 
             for (relative, row) in relatives.iter().zip(iter.by_ref()) {
@@ -210,6 +262,16 @@ enum RelativeLocation<'a> {
 }
 
 impl<'a> RelativeLocation<'a> {
+    fn refs(&self) -> impl Iterator<Item = &'a str> {
+        let (a, b) = match self {
+            RelativeLocation::At(..) => (None, None),
+            RelativeLocation::From(_, _, other) => (Some(*other), None),
+            RelativeLocation::Between(a, b) => (Some(*a), Some(*b)),
+        };
+
+        [a, b].into_iter().flatten()
+    }
+
     fn new(s: &'a str) -> Self {
         if let Some(pos) = s.strip_prefix("at ") {
             let (x, y) = Self::parse_pos(pos.as_bytes());
