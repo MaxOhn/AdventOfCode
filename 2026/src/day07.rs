@@ -13,7 +13,7 @@ pub fn run(input: &str) -> Result<Solution> {
     Ok(Solution::new().part1(p1).part2(p2))
 }
 
-fn part1<'a>(lines: &Lines<'a>) -> SolutionType {
+fn part1(lines: &Lines<'_>) -> SolutionType {
     let mut mapped = Mapped::default();
     let mut seen = FxHashSet::default();
     let (x, y) = lines.pos_of("SHOVEL", &mut mapped, &mut seen).unwrap();
