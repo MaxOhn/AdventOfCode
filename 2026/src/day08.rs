@@ -9,8 +9,9 @@ pub fn run(input: &str) -> Result<Solution> {
         .next()
         .unwrap()
         .trim_start_matches("Password start: ")
-        .parse()
-        .unwrap();
+        .parse::<usize>()
+        .unwrap()
+        - 1;
 
     let length: usize = lines
         .next()
@@ -31,18 +32,18 @@ fn part1(seed: &str, start: usize, length: usize) -> SolutionType {
     let mut password = Vec::with_capacity(dst_len);
     password.extend_from_slice(seed.as_bytes());
 
-    let mut buf = Vec::with_capacity(dst_len);
-
     let mut n = 1;
 
     while password.len() < dst_len {
-        buf.extend(password.iter().skip(n - 1).take(n).rev());
-        password.append(&mut buf);
+        password.extend_from_within((n - 1)..(2 * n - 1));
+        let len = password.len();
+        password[len - n..].reverse();
         n += 1;
     }
 
-    String::from_utf8_lossy(&password[start - 1..][..length])
-        .into_owned()
+    std::str::from_utf8(&password[start..][..length])
+        .unwrap()
+        .to_owned()
         .into()
 }
 
@@ -50,7 +51,7 @@ fn part2(seed: &str, start: usize, length: usize) -> SolutionType {
     const OFFST: usize = 100_000_000_000_000;
 
     let seed_len = seed.len();
-    let start = start + OFFST - 1;
+    let start = start + OFFST;
     let mut password = Vec::with_capacity(length);
 
     for mut pw_idx in start..start + length {
