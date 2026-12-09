@@ -48,13 +48,13 @@ fn part1(seed: &str, start: usize, length: usize) -> SolutionType {
 }
 
 fn part2(seed: &str, start: usize, length: usize) -> SolutionType {
-    const OFFST: usize = 100_000_000_000_000;
+    const OFFST: u64 = 100_000_000_000_000;
 
-    let seed_len = seed.len();
-    let start = start + OFFST;
+    let seed_len = seed.len() as u64;
+    let start = start as u64 + OFFST;
     let mut password = Vec::with_capacity(length);
 
-    for mut pw_idx in start..start + length {
+    for mut pw_idx in start..start + length as u64 {
         while pw_idx >= seed_len {
             let shifted_idx = pw_idx - seed_len + 1;
             let n = gaussian_ceil(shifted_idx);
@@ -62,22 +62,22 @@ fn part2(seed: &str, start: usize, length: usize) -> SolutionType {
             pw_idx = 2 * n - 1 - diff_to_prev;
         }
 
-        password.push(seed.as_bytes()[pw_idx]);
+        password.push(seed.as_bytes()[pw_idx as usize]);
     }
 
     String::from_utf8(password).unwrap().into()
 }
 
-fn gaussian_ceil(sum: usize) -> usize {
+fn gaussian_ceil(sum: u64) -> u64 {
     let n = gaussian_sum_rev(sum);
 
     if gaussian_sum(n) == sum { n } else { n + 1 }
 }
 
-fn gaussian_sum(n: usize) -> usize {
+fn gaussian_sum(n: u64) -> u64 {
     (n * (n + 1)) / 2
 }
 
-fn gaussian_sum_rev(sum: usize) -> usize {
-    (usize::isqrt(1 + 8 * sum) - 1) / 2
+fn gaussian_sum_rev(sum: u64) -> u64 {
+    (u64::isqrt(1 + 8 * sum) - 1) / 2
 }
